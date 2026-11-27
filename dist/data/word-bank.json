@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "source": {
+    "fileName": "四游戏词库_最新格式版.xlsx",
+    "sha256": "12e3eb33104fd2f9cf53d5d329ee906072bf9a57e4fd5d0b513b7fe99211ea7e"
+  },
+  "retainedFieldsSource": {
     "fileName": "四游戏词库_精简版.xlsx",
     "sha256": "0c8c4ba9a5bc6d94cb12a25def4b5095aaabc5aeda22049a7cf95920379327e7"
   },
@@ -36,6 +40,26 @@
     {
       "key": "definitionZh",
       "label": "中文注释"
+    },
+    {
+      "key": "letterCount",
+      "label": "字母长度"
+    },
+    {
+      "key": "frequencyBand",
+      "label": "词频层级 (Band)"
+    },
+    {
+      "key": "frequencyTier",
+      "label": "分类 (Tier)"
+    },
+    {
+      "key": "spelling",
+      "label": "拼写归属"
+    },
+    {
+      "key": "role",
+      "label": "词条定位"
     }
   ],
   "groups": [
@@ -44,14 +68,14 @@
       "label": "普通词库",
       "count": 8211,
       "file": "required-words.json",
-      "sha256": "216327fbdd6994724151617e527a9269d3f4cdfa3252dbfec8186e163f03c8e2"
+      "sha256": "1d426a4fd7d9e476bee2821037767ee1acc4ae6c553792515b4b5b5ff7f02811"
     },
     {
       "key": "extra",
       "label": "仅额外词库",
-      "count": 3276,
+      "count": 922,
       "file": "extra-words.json",
-      "sha256": "86ca732655b5ed1259a3cf328ff3aeac5159ab9531ca7cecb92cd56dc5d6ef89"
+      "sha256": "4009a248697f37655642cbee3dce59214be4da47bcba7e2f1257a8f78276b8ea"
     },
     {
       "key": "guide",
@@ -61,11 +85,11 @@
       "sha256": "1983a0bc52abb2967e55c22f71f2a89fe57afa6f4f2e2cb27a5b496aa60266e6"
     }
   ],
-  "totalCount": 11517,
+  "totalCount": 9163,
   "exclusions": {
     "fileName": "excluded-words.json",
-    "sha256": "31b92ffbd71375e1324cb088ec43d7951c3d89dcb0fcaa14e2d775a86b02fb9d",
-    "count": 10953
+    "sha256": "1cd65b17b8dfca45a56c5d76769b21a1cbb5d86b3e3bd5b708ec5c226297d3a9",
+    "count": 13307
   },
   "supplements": [
     {

@@ -78,30 +78,32 @@ test("reference levels can open in the main editor without changing the original
   assert.equal(local.length, 20);
 });
 
-test("the preset index exposes only the latest 1660 levels and the independent reference", () => {
+test("the preset index exposes the original and filtered 1660-level presets and the independent reference", () => {
   const { referenceLists, presets } = read("preset-level-lists.json");
   assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0"]);
   assert.deepEqual(presets.map(item => [item.id, item.levelCount]), [
     ["our-levels-new-plan-first-1660-2026-11-27", 1660],
+    ["our-levels-new-plan-first-1660-2026-11-27-filtered-extras", 1660],
   ]);
 
-  const [preset] = presets;
-  const bytes = readFileSync(new URL(`../dist/data/${preset.file}`, import.meta.url));
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), preset.sha256);
-  const data = JSON.parse(bytes);
-  const records = createPresetRecords(data, preset.format);
-  assert.equal(records.length, preset.levelCount);
-  assert.deepEqual(createPresetGameExport(records), data);
-  for (const [index, entry] of data.level.entries()) {
-    assert.equal(Object.keys(entry)[0], "level");
-    assert.equal(entry.level, `level_${index + 1}`);
-    assert.equal(records[index].id, -index - 1);
-    assert.equal(records[index].sourceId, index + 1);
+  for (const preset of presets) {
+    const bytes = readFileSync(new URL(`../dist/data/${preset.file}`, import.meta.url));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), preset.sha256);
+    const data = JSON.parse(bytes);
+    const records = createPresetRecords(data, preset.format);
+    assert.equal(records.length, preset.levelCount);
+    assert.deepEqual(createPresetGameExport(records), data);
+    for (const [index, entry] of data.level.entries()) {
+      assert.equal(Object.keys(entry)[0], "level");
+      assert.equal(entry.level, `level_${index + 1}`);
+      assert.equal(records[index].id, -index - 1);
+      assert.equal(records[index].sourceId, index + 1);
+    }
+    const preview = normalizePresetLevels(data, preset.format);
+    assert.deepEqual(preview[0].letters, records[0].level.cells.map(cell => cell.letter));
+    assert.deepEqual(preview[0].targetWords.map(entry => entry.word), ["CAT", "ALL", "CALL"]);
+    assert.deepEqual(data, JSON.parse(bytes));
   }
-  const preview = normalizePresetLevels(data, preset.format);
-  assert.deepEqual(preview[0].letters, records[0].level.cells.map(cell => cell.letter));
-  assert.deepEqual(preview[0].targetWords.map(entry => entry.word), ["CAT", "ALL", "CALL"]);
-  assert.deepEqual(data, JSON.parse(bytes));
 });
 
 test("the saved 1000-level snapshot and the current opening have the expected data", () => {

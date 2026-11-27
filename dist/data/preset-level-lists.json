@@ -29,6 +29,22 @@
       "notes": [
         "沿用前1000关，新增已验收的第1001～1660关，共33组。"
       ]
+    },
+    {
+      "id": "our-levels-new-plan-first-1660-2026-11-27-filtered-extras",
+      "label": "删减额外词版 · 前1660关 · 2026-11-27",
+      "levelCount": 1660,
+      "format": "game",
+      "file": "./presets/our-levels-new-plan-first-1660-2026-11-27-filtered-extras.json",
+      "gameFile": "./presets/our-levels-new-plan-first-1660-2026-11-27-filtered-extras.json",
+      "source": {
+        "file": "./presets/our-levels-new-plan-first-1660-2026-11-27.json",
+        "sha256": "389db209009fda311c797ff2a67814f022bb49ab9ff52f811dc5783ea2c9c18d"
+      },
+      "sha256": "5139f0bcce81b3652213873610edad07318ca04439c06ed6ba30c7743583a2c8",
+      "notes": [
+        "按当前跑关词库过滤额外词，删除生僻档位4、5以及长度为3、4的仅额外词。"
+      ]
     }
   ]
 }

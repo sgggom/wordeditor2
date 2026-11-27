@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "source" / "四游戏词库_精简版.xlsx"
+LATEST_SOURCE = ROOT / "data" / "source" / "四游戏词库_最新格式版.xlsx"
 GUIDE_SOURCE = ROOT / "data" / "source" / "guide-words.json"
 GAME_SOURCES = ROOT / "data" / "source" / "word-game-sources.json"
 EXCLUDED_SOURCE = ROOT / "data" / "source" / "excluded-words.json"
@@ -35,6 +36,79 @@ FIELDS = (
     ("definitionEn", "英文注释"),
     ("definitionZh", "中文注释"),
 )
+LATEST_FIELDS = (
+    ("letterCount", "字母长度"),
+    ("frequencyBand", "词频层级 (Band)"),
+    ("frequencyTier", "分类 (Tier)"),
+    ("spelling", "拼写归属"),
+    ("phonetic", "音标 (IPA)"),
+    ("definitionZh", "中文注释"),
+    ("definitionEn", "英文注释"),
+    ("role", "词条定位"),
+    ("rarityLevel", "生僻档位"),
+)
+
+
+def open_workbook(archive):
+    shared_strings = []
+    if "xl/sharedStrings.xml" in archive.namelist():
+        shared_strings = [text_value(item) for item in
+                          ET.fromstring(archive.read("xl/sharedStrings.xml"))]
+    relationships = {item.attrib["Id"]: item for item in
+                     ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))}
+    workbook = ET.fromstring(archive.read("xl/workbook.xml"))
+    sheets = {sheet.attrib["name"]: relationships[sheet.attrib[RELATIONSHIP_ID]]
+              for sheet in workbook.find("s:sheets", NS)}
+    return sheets, shared_strings
+
+
+def sheet_path(relationship):
+    if relationship.get("TargetMode") == "External":
+        raise ValueError("词库工作表必须保存在当前文件中。")
+    target = relationship.attrib["Target"]
+    return (target.lstrip("/") if target.startswith("/")
+            else posixpath.normpath(posixpath.join("xl", target)))
+
+
+def read_latest(archive, guide_words, excluded_words):
+    sheets, shared_strings = open_workbook(archive)
+    sheet = ET.fromstring(archive.read(sheet_path(sheets[LATEST_SOURCE.stem])))
+    rows = iter(sheet.findall("s:sheetData/s:row", NS))
+
+    def values(row):
+        return {re.sub(r"\d", "", cell.attrib["r"]): cell_value(cell, shared_strings)
+                for cell in row.findall("s:c", NS)}
+
+    columns = {label: column for column, label in values(next(rows)).items() if label}
+    word_column = columns["单词 (Word)"]
+    group_column = columns["原词库分组"]
+    field_columns = [(key, columns[label]) for key, label in LATEST_FIELDS]
+    latest = {key: {} for key, _ in GROUPS}
+    keys = {label: key for key, label in GROUP_LABELS.items()}
+    seen = set()
+    for row in rows:
+        cells = values(row)
+        raw_word = cells.get(word_column)
+        if raw_word is None:
+            continue
+        word = raw_word.strip().upper()
+        label = cells[group_column]
+        if not re.fullmatch(r"[A-Z]+", word) or word in seen:
+            raise ValueError(f"最新版词库含无效或重复词：{raw_word}")
+        seen.add(word)
+        if label == "引导词库":
+            if word not in guide_words:
+                raise ValueError(f"请先确认新版开场引导词：{word}")
+            continue
+        if word in excluded_words:
+            continue
+        record = {key: cells.get(column) for key, column in field_columns}
+        for key in ("definitionZh", "definitionEn"):
+            if isinstance(record[key], str):
+                record[key] = re.sub(r"</?color(?:=#[0-9A-Fa-f]{6})?>", "",
+                                     record[key]).replace(r"\n", "\n")
+        latest[keys[label]][word] = record
+    return latest
 
 
 def text_value(node):
@@ -190,7 +264,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game-catalog", help="从参考项目的 data/game_vocab/catalog.json 更新来源游戏快照")
     args = parser.parse_args()
-    source_bytes = SOURCE.read_bytes()
+    source_bytes = LATEST_SOURCE.read_bytes()
     excluded_bytes = EXCLUDED_SOURCE.read_bytes()
     excluded_data = json.loads(excluded_bytes)
     excluded_list = excluded_data.get("words")
@@ -223,13 +297,21 @@ def main():
     missing = set(game_source_data["zenTwoLetterWords"]) - guide_words
     if missing:
         raise ValueError(f"请先补齐 Zen 两字母词的参数：{', '.join(sorted(missing))}")
+    with ZipFile(LATEST_SOURCE) as archive:
+        latest = read_latest(archive, guide_words, excluded_words)
+    additional_fields = [(key, label) for key, label in LATEST_FIELDS
+                         if key not in dict(FIELDS)]
     manifest = {
         "schemaVersion": 1,
         "source": {
-            "fileName": SOURCE.name,
+            "fileName": LATEST_SOURCE.name,
             "sha256": hashlib.sha256(source_bytes).hexdigest(),
         },
-        "fields": [{"key": key, "label": label} for key, label in FIELDS],
+        "retainedFieldsSource": {
+            "fileName": SOURCE.name,
+            "sha256": hashlib.sha256(SOURCE.read_bytes()).hexdigest(),
+        },
+        "fields": [{"key": key, "label": label} for key, label in (*FIELDS, *additional_fields)],
         "groups": [],
         "totalCount": 0,
         "exclusions": {
@@ -240,30 +322,22 @@ def main():
     }
     outputs = {}
     with ZipFile(SOURCE) as archive:
-        shared_strings = []
-        if "xl/sharedStrings.xml" in archive.namelist():
-            shared_strings = [text_value(item) for item in
-                              ET.fromstring(archive.read("xl/sharedStrings.xml"))]
-        relationships = {item.attrib["Id"]: item for item in
-                         ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))}
-        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
-        sheets = {sheet.attrib["name"]: sheet for sheet in workbook.find("s:sheets", NS)}
+        sheets, shared_strings = open_workbook(archive)
         if set(sheets) != {label for _, label in GROUPS}:
             raise ValueError(f"工作表与预期不一致：{list(sheets)}")
 
         for key, label in GROUPS:
-            relationship = relationships[sheets[label].attrib[RELATIONSHIP_ID]]
-            if relationship.get("TargetMode") == "External":
-                raise ValueError("词库工作表必须保存在当前文件中。")
-            target = relationship.attrib["Target"]
-            sheet_path = (target.lstrip("/") if target.startswith("/")
-                          else posixpath.normpath(posixpath.join("xl", target)))
-            records = read_records(archive, sheet_path, shared_strings, key)
-            records = [record for record in records
+            legacy = read_records(archive, sheet_path(sheets[label]), shared_strings, key)
+            legacy = [record for record in legacy
                        if record["word"].strip().upper() not in excluded_words]
-            if guide_words.intersection(record["word"].strip().upper() for record in records):
-                raise ValueError("2词库与原词库重复，请先确认词库分类。")
-            # Preserve order, duplicates, original text, numbers, zeros and blanks.
+            legacy_by_word = {record["word"].strip().upper(): record for record in legacy}
+            missing = latest[key].keys() - legacy_by_word.keys()
+            if missing:
+                raise ValueError(f"请先补齐范围、情绪和缩写字段：{', '.join(sorted(missing))}")
+            if guide_words.intersection(latest[key]):
+                raise ValueError("2词库与普通词库或仅额外词库重复，请先确认词库分类。")
+            records = [{**record, **latest[key][word]} for word, record in legacy_by_word.items()
+                       if word in latest[key]]
             payload = ("[\n" + ",\n".join(json.dumps(record, ensure_ascii=False, allow_nan=False,
                          separators=(",", ":")) for record in records) + "\n]\n").encode("utf-8")
             filename = f"{key}-words.json"
