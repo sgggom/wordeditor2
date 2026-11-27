@@ -510,6 +510,8 @@
       <div class="preset-level-toolbar path-comparison-sources">
         <label>A 方 <select id="path-comparison-source-a" disabled></select></label>
         <label>B 方 <select id="path-comparison-source-b" disabled></select></label>
+        <button type="button" id="path-open-files" class="reset-button">选择两个本地关卡文件</button>
+        <input type="file" id="path-local-files" multiple accept=".json,application/json" hidden />
       </div>
       <div class="preset-level-toolbar">
         <fieldset id="path-comparison-modes" class="path-comparison-toggle" aria-label="查看方式">
@@ -521,6 +523,7 @@
           <label><input type="radio" name="path-comparison-view" value="table" checked />路径表</label>
           <label><input type="radio" name="path-comparison-view" value="trend" />趋势图</label>
           <label><input type="radio" name="path-comparison-view" value="difficulty" />难度分</label>
+          <label><input type="radio" name="path-comparison-view" value="words" />单词重叠</label>
         </fieldset>
         <button type="button" id="path-comparison-prev" class="reset-button" disabled>上一页</button>
         <button type="button" id="path-comparison-next" class="reset-button" disabled>下一页</button>
@@ -531,6 +534,22 @@
         <span id="path-comparison-status" class="preset-level-metadata" role="status"></span>
         <button type="button" id="close-path-comparison" class="filter-close" aria-label="关闭目标路径对比">×</button>
       </div>
+      <section id="word-overlap" hidden aria-label="单词重叠">
+      <form id="word-overlap-form">
+        <div class="config-list-toolbar config-table-toolbar">
+          <label>起始关 <input type="number" name="from" min="1" value="1" required></label>
+          <label>结束关 <input type="number" name="to" min="1" required></label>
+          <label>统计用词 <select name="basis">
+            <option value="all">目标词和额外词</option><option value="target">仅目标词</option>
+            <option value="extra">仅额外词</option>
+          </select></label>
+          <button class="generate-button">对比</button>
+        </div>
+      </form>
+      <p class="config-table-help">范围重叠度 = 范围共有词数 ÷ 范围合并去重词数。同一单词在 A、B 的所选范围内各出现过，就计入共有词，关号可以不同。</p>
+      <p id="word-overlap-status" role="status"></p>
+      <div id="word-overlap-results" tabindex="0"></div>
+      </section>
       <div id="path-comparison-list" class="path-comparison-list" role="region" aria-label="逐关目标路径对比" tabindex="0"></div>
     </dialog>
   </body>

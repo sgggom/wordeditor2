@@ -1,3 +1,5 @@
+import { setupWordOverlap } from "./word-overlap.js";
+import { singleGamePack } from "./level-import.js";
 import { calculateLevelDifficulty, describePath } from "./level-statistics.js";
 import { createPathPreview, pathScoreBand } from "./path-preview.js";
 import { createPathTrend } from "./path-trend.js";
@@ -99,6 +101,10 @@ export function setupPathComparison() {
   const jumpInput = jump.elements.namedItem("level");
   const modes = document.querySelector("#path-comparison-modes");
   const views = document.querySelector("#path-comparison-views");
+  const wordPanel = document.querySelector("#word-overlap");
+  const renderWords = setupWordOverlap();
+  const openFiles = document.querySelector("#path-open-files");
+  const picker = document.querySelector("#path-local-files");
   const selections = [
     { key: "ours", label: "A 方", select: document.querySelector("#path-comparison-source-a") },
     { key: "theirs", label: "B 方", select: document.querySelector("#path-comparison-source-b") },
@@ -116,6 +122,7 @@ export function setupPathComparison() {
 
   function updateControls() {
     for (const { select } of selections) select.disabled = loading || !presets.length;
+    openFiles.disabled = loading;
     modes.disabled = views.disabled = loading || !total;
     jumpInput.disabled = jump.querySelector("button").disabled = loading || !total;
     previous.disabled = loading || !total || start === 0;
@@ -123,7 +130,7 @@ export function setupPathComparison() {
   }
 
   function currentNumber() {
-    if (trendChart || !total) return selectedLevel;
+    if (!wordPanel.hidden || trendChart || !total) return selectedLevel;
     const top = list.getBoundingClientRect().top;
     const index = [...list.children].findIndex(table => table.getBoundingClientRect().bottom > top);
     return start + Math.max(0, index) + 1;
@@ -141,7 +148,13 @@ export function setupPathComparison() {
     previous.hidden = next.hidden = trend;
     trendChart?.dispose();
     trendChart = null;
-    if (trend) {
+    const words = view === "words";
+    wordPanel.hidden = !words;
+    list.hidden = modes.hidden = jump.hidden = words;
+    if (words) {
+      status.textContent = "";
+      renderWords(levelSources);
+    } else if (trend) {
       for (const source of visibleSources) {
         if (difficulty) {
           source.difficulties ??= source.levels.map(level => calculateLevelDifficulty(level.targetWords));
@@ -177,7 +190,7 @@ export function setupPathComparison() {
           dictionaryPromise = null;
           throw error;
         });
-      const pending = Promise.all([readData(preset.file), dictionaryPromise]).then(([data, dictionary]) => ({
+      const pending = Promise.all([preset.data ?? readData(preset.file), dictionaryPromise]).then(([data, dictionary]) => ({
         levels: normalizePresetLevels({ records: createPresetRecords(data, preset.format, dictionary) }, "editor"),
       }));
       sourceCache.set(preset.id, pending);
@@ -252,6 +265,40 @@ export function setupPathComparison() {
         loading = false;
         updateControls();
       }
+    }
+    await loadSources();
+  });
+  openFiles.addEventListener("click", () => picker.click());
+  picker.addEventListener("change", async () => {
+    const files = [...picker.files];
+    picker.value = "";
+    if (files.length !== 2) { status.textContent = "请同时选择两个关卡 JSON 文件。"; return; }
+    loading = true;
+    updateControls();
+    status.textContent = "正在读取本地关卡…";
+    try {
+      const local = await Promise.all(files.map(async file => {
+        try {
+          const data = singleGamePack(JSON.parse((await file.text()).replace(/^\uFEFF/, "")));
+          const format = Array.isArray(data) ? "word-tiles" : Array.isArray(data?.records) ? "editor" : "game";
+          const preset = { id: crypto.randomUUID(), label: file.name, format, data };
+          const source = await readSource(preset);
+          if (!source.levels.length) throw new Error("关卡列表为空。");
+          delete preset.data;
+          return preset;
+        } catch (error) { throw new Error(`${file.name}：${error.message}`); }
+      }));
+      presets.push(...local);
+      selections.forEach(({ select }, side) => {
+        for (const preset of local) select.add(new Option(preset.label, preset.id));
+        select.value = local[side].id;
+      });
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    } finally {
+      loading = false;
+      updateControls();
     }
     await loadSources();
   });
