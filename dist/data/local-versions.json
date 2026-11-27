@@ -47,6 +47,20 @@
         "第4关棋盘行序改为3、2、1。"
       ],
       "gitTag": "local-2026-11-19-v1"
+    },
+    {
+      "id": "2026-11-27-v1",
+      "date": "2026-11-27",
+      "version": 1,
+      "label": "2026-11-27 · 版本 1",
+      "levelCount": 1660,
+      "levels": "./versions/2026-11-27-v1/levels.json",
+      "gameFile": "./versions/2026-11-27-v1/word-tiles-levels.json",
+      "configs": "./versions/2026-11-27-v1/configs.json",
+      "notes": [
+        "沿用前1000关，新增已验收的第1001～1660关，共33组。"
+      ],
+      "gitTag": "local-2026-11-27-v1"
     }
   ]
 }

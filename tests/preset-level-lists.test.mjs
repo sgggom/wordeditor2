@@ -78,11 +78,11 @@ test("reference levels can open in the main editor without changing the original
   assert.equal(local.length, 20);
 });
 
-test("the preset index exposes only the latest 1000 levels and the independent reference", () => {
+test("the preset index exposes only the latest 1660 levels and the independent reference", () => {
   const { referenceLists, presets } = read("preset-level-lists.json");
   assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0"]);
   assert.deepEqual(presets.map(item => [item.id, item.levelCount]), [
-    ["our-levels-new-plan-first-1000-2026-11-17", 1000],
+    ["our-levels-new-plan-first-1660-2026-11-27", 1660],
   ]);
 
   const [preset] = presets;
@@ -114,7 +114,14 @@ test("the saved 1000-level snapshot and the current opening have the expected da
   const expected = structuredClone(savedGame);
   expected.level[1] = { ...expected.level[1], a: "ASJA-,-KUMP", c: "ASK JAM JUMP", d: "" };
   expected.level[3] = { ...expected.level[3], a: "NAF,BEW,MOB", b: "111211111" };
-  assert.deepEqual(read(preset.gameFile), expected);
+  const latest = read("local-versions.json").versions.at(-1);
+  assert.equal(latest.id, "2026-11-27-v1");
+  const game = read(preset.gameFile);
+  assert.deepEqual(game.level.slice(0, 1000), expected.level);
+  assert.equal(latest.levelCount, 1660);
+  assert.deepEqual(read(latest.gameFile), game);
+  assert.deepEqual(createPresetGameExport(read(latest.levels).records), game);
+  assert.equal(read(latest.configs).records.length, 2000);
   assert.equal(read(version.configs).records.length, 2000);
 });
 
