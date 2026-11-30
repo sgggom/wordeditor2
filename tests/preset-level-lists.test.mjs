@@ -78,12 +78,13 @@ test("reference levels can open in the main editor without changing the original
   assert.equal(local.length, 20);
 });
 
-test("the preset index exposes the original and filtered 1660-level presets and the independent reference", () => {
+test("the preset index preserves the 1660-level presets and exposes the 2000-level extension and independent reference", () => {
   const { referenceLists, presets } = read("preset-level-lists.json");
   assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0"]);
   assert.deepEqual(presets.map(item => [item.id, item.levelCount]), [
     ["our-levels-new-plan-first-1660-2026-11-27", 1660],
     ["our-levels-new-plan-first-1660-2026-11-27-filtered-extras", 1660],
+    ["our-levels-new-plan-first-2000-2026-11-30", 2000],
   ]);
 
   for (const preset of presets) {
@@ -103,6 +104,24 @@ test("the preset index exposes the original and filtered 1660-level presets and 
     assert.deepEqual(preview[0].letters, records[0].level.cells.map(cell => cell.letter));
     assert.deepEqual(preview[0].targetWords.map(entry => entry.word), ["CAT", "ALL", "CALL"]);
     assert.deepEqual(data, JSON.parse(bytes));
+  }
+});
+
+test("the 2000-level extension preserves earlier boards and targets and uses the current dictionary", () => {
+  const original = read("presets/our-levels-new-plan-first-1660-2026-11-27.json");
+  const extended = read("presets/our-levels-new-plan-first-2000-2026-11-30.json");
+  assert.equal(extended.level.length, 2000);
+  const known = new Set(["required", "guide", "extra"].flatMap(group => read(`${group}-words.json`).map(entry => entry.word)));
+  for (const [index, game] of extended.level.entries()) {
+    if (index < original.level.length) {
+      const { d: previousExtras, ...previous } = original.level[index];
+      const { d: currentExtras, ...current } = game;
+      assert.deepEqual(current, previous);
+      assert.deepEqual(currentExtras.split(/\s+/).filter(Boolean), previousExtras.split(/\s+/).filter(word => word && known.has(word)));
+    }
+    const targets = game.c.split(/\s+/), lengths = new Set(targets.map(word => word.length));
+    for (const word of [...targets, ...game.d.split(/\s+/).filter(Boolean)]) assert.ok(known.has(word), `Level ${index + 1}: ${word}`);
+    for (const word of game.d.split(/\s+/).filter(Boolean)) assert.ok(lengths.has(word.length));
   }
 });
 

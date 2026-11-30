@@ -73,9 +73,9 @@
     {
       "key": "extra",
       "label": "仅额外词库",
-      "count": 922,
+      "count": 1108,
       "file": "extra-words.json",
-      "sha256": "4009a248697f37655642cbee3dce59214be4da47bcba7e2f1257a8f78276b8ea"
+      "sha256": "a1b48cffee0069119fe1c0bbf4e160654eb9f14fa6146bb80f5e0183818db071"
     },
     {
       "key": "guide",
@@ -85,11 +85,11 @@
       "sha256": "1983a0bc52abb2967e55c22f71f2a89fe57afa6f4f2e2cb27a5b496aa60266e6"
     }
   ],
-  "totalCount": 9163,
+  "totalCount": 9349,
   "exclusions": {
     "fileName": "excluded-words.json",
-    "sha256": "1cd65b17b8dfca45a56c5d76769b21a1cbb5d86b3e3bd5b708ec5c226297d3a9",
-    "count": 13307
+    "sha256": "2664290c142fcfc290ea7358f7157ee54e1edb74cbe20a6cd6857de8b4c416b9",
+    "count": 13121
   },
   "supplements": [
     {
