@@ -1,7 +1,7 @@
 import { attemptsPerWord, createRobotStats, recordRobotSubmission } from "./robot-stats.js";
 import { setupRobotBatch } from "./robot-batch-dialog.js";
 import { setupRobotProfiles, profileRandom } from "./robot-profiles.js";
-import { chooseRobotMove, sampleRobotVocabulary, robotMissLimit } from "./playtest-robot.js";
+import { chooseRobotMove, sampleRobotVocabulary } from "./playtest-robot.js";
 import { createPlaytestState, extendPlaytestPath, playtestComplete, submitPlaytestPath } from "./playtest.js";
 
 export function setupPlaytest({ loadDictionary, getLevel, getBatchList = () => ({ label: "当前关卡", levels: [getLevel()] }), getLevelKey = () => null, getLabel = () => "当前关卡", isBusy = () => false, onError = () => {} }) {
@@ -30,7 +30,7 @@ export function setupPlaytest({ loadDictionary, getLevel, getBatchList = () => (
   const robotButton = document.querySelector("#playtest-robot");
   const robotStats = document.querySelector("#playtest-robot-stats");
   let vocabularyPromise, robotRun = null, timer;
-  let tried = new Set(), stats = createRobotStats(), misses = 0;
+  let tried = new Set(), stats = createRobotStats();
 
   const currentProfile = setupRobotProfiles(() => {
     vocabularyPromise = null;
@@ -73,7 +73,6 @@ export function setupPlaytest({ loadDictionary, getLevel, getBatchList = () => (
     stopRobot();
     tried = new Set();
     stats = createRobotStats();
-    misses = 0;
     robotButton.textContent = "开始模拟";
     robotStats.hidden = true;
   }
@@ -93,7 +92,6 @@ export function setupPlaytest({ loadDictionary, getLevel, getBatchList = () => (
     }
     if (!state || playtestComplete(state)) return;
     stopPointer();
-    if (misses >= robotMissLimit) misses = 0;
     const run = {};
     robotRun = run;
     board.inert = true;
@@ -127,11 +125,9 @@ export function setupPlaytest({ loadDictionary, getLevel, getBatchList = () => (
           }
           const result = submitPath();
           recordRobotSubmission(stats, move.mode, result.kind);
-          misses = result.kind === "invalid" ? misses + 1 : 0;
           showRobotStats();
-          if (result.kind === "complete" || misses >= robotMissLimit) {
+          if (result.kind === "complete") {
             stopRobot();
-            if (misses >= robotMissLimit) feedback.textContent += " 连续 20 次未命中，机器人已暂停。";
             return;
           }
           timer = setTimeout(step, 350 + Math.random() * 350);

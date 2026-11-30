@@ -1,5 +1,5 @@
 import { createRobotStats, recordRobotSubmission } from "./robot-stats.js";
-import { chooseRobotMove, robotMissLimit } from "./playtest-robot.js";
+import { chooseRobotMove } from "./playtest-robot.js";
 import { playtestComplete, submitPlaytestPath } from "./playtest.js";
 
 export function simulateRobotLevel(initial, vocabulary, repetitions, random = Math.random) {
@@ -7,16 +7,15 @@ export function simulateRobotLevel(initial, vocabulary, repetitions, random = Ma
   const stats = createRobotStats();
   const unfinished = new Map();
   for (let trial = 0; trial < repetitions; trial++) {
-    let state = initial, misses = 0;
+    let state = initial;
     const tried = new Set();
-    while (!playtestComplete(state) && misses < robotMissLimit) {
+    while (!playtestComplete(state)) {
       const move = chooseRobotMove(state, vocabulary, tried, random);
       if (!move) break;
       const result = submitPlaytestPath(state, move.path);
       state = result.state;
       tried.add(result.word);
       recordRobotSubmission(stats, move.mode, result.kind);
-      misses = result.kind === "invalid" ? misses + 1 : 0;
     }
     if (playtestComplete(state)) wins++;
     else for (const word of state.targets) {

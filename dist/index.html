@@ -303,7 +303,7 @@
             <button class="generate-button" type="submit">开始批量跑关</button>
             <button class="reset-button" id="robot-batch-cancel" type="button" hidden>停止批量跑关</button>
           </form>
-          <p>使用上方选定的机器人。连续 20 次未命中或无新连线时结束该局。直接识别、总尝试和额外词按全部模拟局取局均值。总尝试只计补词尾和盲连，每词尝试按关卡目标数均摊。卡词按失败局结束时仍未找到的目标词计数，并列全部显示。</p>
+          <p>使用上方选定的机器人。猜错后继续尝试，次数不限。若当前盘面已无可尝试的新连线，则记录为机器人卡住。直接识别、总尝试和额外词按全部模拟局取局均值。总尝试只计补词尾和盲连，每词尝试按关卡目标数均摊。卡词按机器人卡住时仍未找到的目标词计数，并列全部显示。</p>
           <p id="robot-batch-status" role="status"></p>
           <div class="robot-batch-table"><table><thead><tr><th>关卡</th><th>通关率</th><th>关卡目标数</th><th>局均直接识别数</th><th>局均总尝试次数</th><th>平均每个单词尝试次数</th><th>局均找到额外词数</th><th>最常卡词</th></tr></thead><tbody id="robot-batch-results"></tbody></table></div>
         </details>

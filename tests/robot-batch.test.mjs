@@ -41,3 +41,12 @@ test("direct and guessed extras are collected independently of attempt totals", 
   assert.equal(attemptsPerWord(stats.attempts, 2), "1.50");
   assert.equal(attemptsPerWord(6, 2, 2), "1.50");
 });
+
+test("the robot can keep guessing past twenty misses and clear the board", () => {
+  const initial = createPlaytestState({ rows: 3, columns: 3,
+    cells: [..."ABCDEFGHI"].map(letter => ({ letter, count: 1 })),
+    targetWords: [{ word: "IHGDEFCBA" }] });
+  const result = simulateRobotLevel(initial, new Map(), 1, () => 0.999);
+  assert.ok(result.attempts > 20);
+  assert.equal(result.wins, 1);
+});

@@ -1,7 +1,6 @@
 import { describePath } from "./level-statistics.js";
 
 // Model parameters, from common to rare. Sample vocabulary once per player.
-export const robotMissLimit = 20;
 export const recognitionRates = [0.95, 0.80, 0.55, 0.30, 0.10];
 
 // Conditional on not knowing the full spelling.

@@ -66,7 +66,9 @@ export function setupRobotBatch({ getBatchList, currentProfile, loadDictionary }
           message.colSpan = 7;
           message.textContent = "已跳过：" + data.error;
         } else {
-          row.insertCell().textContent = `${(100 * data.wins / repetitions).toFixed(1)}%（${data.wins}/${repetitions}）`;
+          const stuck = repetitions - data.wins;
+          row.insertCell().textContent = `${(100 * data.wins / repetitions).toFixed(1)}%（${data.wins}/${repetitions}）` +
+            (stuck ? ` · 机器人卡住 ${stuck} 局` : "");
           row.insertCell().textContent = data.targets;
           row.insertCell().textContent = (data.direct / repetitions).toFixed(2);
           row.insertCell().textContent = (data.attempts / repetitions).toFixed(2);
