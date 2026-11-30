@@ -19,6 +19,7 @@
         <button type="button" id="open-preset-levels" class="reset-button" aria-haspopup="dialog">关卡文件与预设</button>
         <button type="button" id="open-path-comparison" class="reset-button" aria-haspopup="dialog" aria-controls="path-comparison-dialog">目标路径对比</button>
         <button type="button" id="open-playtest" class="generate-button" aria-haspopup="dialog" aria-controls="playtest-dialog" disabled><span aria-hidden="true">▶</span> 试玩</button>
+        <button type="button" id="open-robot-tool" class="reset-button" aria-haspopup="dialog" aria-controls="playtest-dialog" disabled>跑关工具</button>
       </div>
     </header>
 
@@ -278,10 +279,35 @@
       <header class="playtest-heading">
         <div><h2 id="playtest-title">关卡试玩</h2><p id="playtest-level-name"></p></div>
         <div class="playtest-heading-actions">
+          <button type="button" id="playtest-robot" class="generate-button" hidden>开始模拟</button>
           <button type="button" id="playtest-restart" class="reset-button">重玩</button>
           <button type="button" id="playtest-close" class="reset-button" aria-label="关闭试玩">关闭</button>
         </div>
       </header>
+      <section id="robot-settings" hidden>
+        <label>机器人 <select id="robot-profile"></select></label>
+        <details><summary>识别词库配置</summary>
+          <p id="robot-vocabulary-size" aria-live="polite"></p>
+          <form id="robot-config">
+            <p>人群预设使用可调整的模拟参数。按该生僻档全部单词的比例抽取。精准词记住完整拼写，模糊词只记住词头，至少保留两个字母。每档两项合计最多 100%。每次扫描按完整词或已记住词头的实际路径分判定识别概率：1 ÷（1 + 路径难度分）。</p>
+            <table><thead><tr><th>生僻程度</th><th>精准覆盖（%）</th><th>模糊覆盖（%）</th></tr></thead><tbody></tbody></table>
+            <button class="reset-button" type="submit">保存配置并重置本关</button>
+            <output aria-live="polite"></output>
+          </form>
+        </details>
+        <details><summary>批量跑关</summary>
+          <form id="robot-batch-form">
+            <label>起始关 <input type="number" min="1" required value="1"></label>
+            <label>结束关 <input type="number" min="1" required value="1"></label>
+            <label>每关次数 <input type="number" min="1" required value="10"></label>
+            <button class="generate-button" type="submit">开始批量跑关</button>
+            <button class="reset-button" id="robot-batch-cancel" type="button" hidden>停止批量跑关</button>
+          </form>
+          <p>使用上方选定的机器人。连续 20 次未命中或无新连线时结束该局。直接识别、总尝试和额外词按全部模拟局取局均值。总尝试只计补词尾和盲连，每词尝试按关卡目标数均摊。卡词按失败局结束时仍未找到的目标词计数，并列全部显示。</p>
+          <p id="robot-batch-status" role="status"></p>
+          <div class="robot-batch-table"><table><thead><tr><th>关卡</th><th>通关率</th><th>关卡目标数</th><th>局均直接识别数</th><th>局均总尝试次数</th><th>平均每个单词尝试次数</th><th>局均找到额外词数</th><th>最常卡词</th></tr></thead><tbody id="robot-batch-results"></tbody></table></div>
+        </details>
+      </section>
       <div class="playtest-content">
         <section class="playtest-game" aria-label="连词试玩">
           <p id="playtest-instructions">沿上下左右拖动字母，松手提交。也可依次点击字母后提交。</p>
@@ -295,6 +321,7 @@
             <button type="button" id="playtest-clear" class="reset-button" disabled>清空</button>
             <button type="button" id="playtest-submit" class="generate-button" disabled>提交</button>
           </div>
+          <p id="playtest-robot-stats" class="playtest-feedback" hidden></p>
           <p id="playtest-feedback" class="playtest-feedback" role="status" aria-live="polite"></p>
           <div id="playtest-complete" class="playtest-complete" hidden><strong>本关完成！</strong><span>所有目标词和格子次数已清空。</span></div>
         </section>

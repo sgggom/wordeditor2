@@ -1,7 +1,13 @@
+import { attemptsPerWord, createRobotStats, recordRobotSubmission } from "./robot-stats.js";
+import { setupRobotBatch } from "./robot-batch-dialog.js";
+import { setupRobotProfiles, profileRandom } from "./robot-profiles.js";
+import { chooseRobotMove, sampleRobotVocabulary, robotMissLimit } from "./playtest-robot.js";
 import { createPlaytestState, extendPlaytestPath, playtestComplete, submitPlaytestPath } from "./playtest.js";
 
-export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = () => "当前关卡", isBusy = () => false, onError = () => {} }) {
+export function setupPlaytest({ loadDictionary, getLevel, getBatchList = () => ({ label: "当前关卡", levels: [getLevel()] }), getLevelKey = () => null, getLabel = () => "当前关卡", isBusy = () => false, onError = () => {} }) {
   const openButton = document.querySelector("#open-playtest");
+  const toolButton = document.querySelector("#open-robot-tool");
+  let robotMode = false;
   const dialog = document.querySelector("#playtest-dialog");
   const backdrop = document.querySelector("#playtest-backdrop");
   const levelListPanel = document.querySelector(".saved-level-panel");
@@ -20,6 +26,126 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
   let sourceKey = null;
   let tiles = [];
   const inertBefore = new Map();
+
+  const robotButton = document.querySelector("#playtest-robot");
+  const robotStats = document.querySelector("#playtest-robot-stats");
+  let vocabularyPromise, robotRun = null, timer;
+  let tried = new Set(), stats = createRobotStats(), misses = 0;
+
+  const currentProfile = setupRobotProfiles(() => {
+    vocabularyPromise = null;
+    if (state && robotMode) { loadCurrentLevel(); displayVocabulary(); }
+  });
+
+  const batch = setupRobotBatch({ getBatchList, currentProfile, loadDictionary });
+
+  function loadVocabulary() {
+    if (!vocabularyPromise) {
+      const profile = structuredClone(currentProfile());
+      const pending = loadDictionary().then(entries => sampleRobotVocabulary(entries, profileRandom(profile.seed), profile));
+      vocabularyPromise = pending;
+      pending.catch(() => { if (vocabularyPromise === pending) vocabularyPromise = null; });
+    }
+    return vocabularyPromise;
+  }
+
+  async function displayVocabulary() {
+    const output = document.querySelector("#robot-vocabulary-size");
+    const pending = loadVocabulary();
+    output.textContent = "正在统计词汇量…";
+    try {
+      const { exact, fuzzy } = await pending;
+      if (vocabularyPromise === pending) output.textContent = `游戏词库内词汇量：${exact + fuzzy} 词（精准 ${exact}，模糊 ${fuzzy}）`;
+    } catch (error) {
+      if (!vocabularyPromise) output.textContent = error.message;
+    }
+  }
+
+  function stopRobot() {
+    clearTimeout(timer);
+    robotRun = null;
+    board.inert = robotMode;
+    robotButton.textContent = tried.size ? "继续模拟" : "开始模拟";
+    path = [];
+  }
+
+  function resetRobot() {
+    stopRobot();
+    tried = new Set();
+    stats = createRobotStats();
+    misses = 0;
+    robotButton.textContent = "开始模拟";
+    robotStats.hidden = true;
+  }
+
+  function showRobotStats() {
+    const targets = state.targets.length;
+    robotStats.hidden = false;
+    robotStats.textContent = `关卡目标数 ${targets} · 直接识别数 ${stats.direct} · 总尝试次数 ${stats.attempts} · 平均每个单词尝试次数 ${attemptsPerWord(stats.attempts, targets)} · 找到额外词数 ${stats.extras}`;
+  }
+
+  robotButton.addEventListener("click", async () => {
+    if (robotRun) {
+      stopRobot();
+      feedback.textContent = "模拟已暂停。";
+      renderSelection();
+      return;
+    }
+    if (!state || playtestComplete(state)) return;
+    stopPointer();
+    if (misses >= robotMissLimit) misses = 0;
+    const run = {};
+    robotRun = run;
+    board.inert = true;
+    path = [];
+    renderSelection();
+    robotButton.textContent = "暂停机器人";
+    feedback.textContent = "机器人正在查看棋盘…";
+    try {
+      const { root: vocabulary } = await loadVocabulary();
+      if (robotRun !== run) return;
+      function step() {
+        if (robotRun !== run) return;
+        const move = chooseRobotMove(state, vocabulary, tried);
+        if (!move) {
+          stopRobot();
+          showRobotStats();
+          feedback.textContent = "机器人卡住了，没有可尝试的新连线。";
+          renderSelection();
+          return;
+        }
+        path = [];
+        feedback.textContent = move.mode === "识词" ? "机器人认出了这个词。" : move.mode === "补词尾"
+          ? `机器人记得 ${move.prefix}，正在试最后 ${move.path.length - move.prefix.length} 个字母。` : "机器人正按剩余目标词长尝试连线。";
+        function trace() {
+          if (robotRun !== run) return;
+          if (path.length < move.path.length) {
+            path.push(move.path[path.length]);
+            renderSelection();
+            timer = setTimeout(trace, path.length === move.path.length ? 290 : 130);
+            return;
+          }
+          const result = submitPath();
+          recordRobotSubmission(stats, move.mode, result.kind);
+          misses = result.kind === "invalid" ? misses + 1 : 0;
+          showRobotStats();
+          if (result.kind === "complete" || misses >= robotMissLimit) {
+            stopRobot();
+            if (misses >= robotMissLimit) feedback.textContent += " 连续 20 次未命中，机器人已暂停。";
+            return;
+          }
+          timer = setTimeout(step, 350 + Math.random() * 350);
+        }
+        trace();
+      }
+      step();
+    } catch (error) {
+      if (robotRun !== run) return;
+      stopRobot();
+      feedback.textContent = error.message;
+      renderSelection();
+    }
+  });
 
   function levelKey(level) {
     return JSON.stringify([getLevelKey(), level.rows, level.columns, level.disabledCells,
@@ -45,7 +171,7 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
   function setOverlay(open) {
     document.body.classList.toggle("playtest-open", open);
     backdrop.hidden = !open;
-    openButton.setAttribute("aria-expanded", String(open));
+    (robotMode ? toolButton : openButton).setAttribute("aria-expanded", String(open));
     if (open) {
       // Keep the original level list interactive, including its keyboard
       // navigation. Only the covered editor controls become inert.
@@ -76,7 +202,7 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
     }
     selection.textContent = path.length ? path.map(cell => state.cells[cell].letter).join("") : "连出一个单词";
     selection.classList.toggle("is-empty", !path.length);
-    submit.disabled = clear.disabled = !path.length;
+    submit.disabled = clear.disabled = !path.length || Boolean(robotRun);
     drawTrail();
   }
 
@@ -107,6 +233,7 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
       tile.setAttribute("aria-label", `第 ${Math.floor(index / state.columns) + 1} 行第 ${index % state.columns + 1} 列，` +
         (cell.disabled ? "禁用" : cell.count ? `${cell.letter}，剩余 ${cell.count} 次` : "已清空"));
     }
+    robotButton.disabled = playtestComplete(state);
     const found = state.foundTargets.length;
     progressText.textContent = `${found} / ${state.targets.length}`;
     progress.max = state.targets.length; progress.value = found;
@@ -128,7 +255,9 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
     const result = submitPlaytestPath(state, path);
     state = result.state; path = [];
     feedback.textContent = result.message; feedback.dataset.kind = result.kind;
+    if (result.word) tried.add(result.word);
     render();
+    return result;
   }
 
   function stopPointer() {
@@ -138,10 +267,13 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
   }
 
   function closePlaytest() {
+    batch.stop();
+    resetRobot();
     if (dialog.open) dialog.close();
     stopPointer(); state = initial = null; sourceKey = null; path = [];
     setOverlay(false);
-    if (!openButton.disabled) openButton.focus({ preventScroll: true });
+    const opener = robotMode ? toolButton : openButton;
+    if (!opener.disabled) opener.focus({ preventScroll: true });
   }
 
   function cellAt(event) {
@@ -198,6 +330,7 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
   clear.addEventListener("click", () => { stopPointer(); path = []; renderSelection(); });
   reveal.addEventListener("change", () => { if (state) renderAnswers(); });
   document.querySelector("#playtest-restart").addEventListener("click", () => {
+    resetRobot();
     stopPointer(); state = structuredClone(initial); path = [];
     feedback.textContent = "已重新开始。"; feedback.dataset.kind = ""; render();
     tiles.find(tile => !tile.disabled)?.focus();
@@ -221,6 +354,7 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
   function loadCurrentLevel() {
     const level = getLevel();
     const next = createPlaytestState(level);
+    resetRobot();
     stopPointer(); initial = next; sourceKey = levelKey(level);
     state = structuredClone(initial); path = []; reveal.checked = false;
     document.querySelector("#playtest-level-name").textContent = `${getLabel()} · ${state.rows} 行 × ${state.columns} 列`;
@@ -240,17 +374,28 @@ export function setupPlaytest({ getLevel, getLevelKey = () => null, getLabel = (
     dialog.scrollTop = 0;
   }
 
-  openButton.addEventListener("click", () => {
+  function openPlaytest(asRobot) {
     if (isBusy() || !getLevel() || dialog.open) return;
+    robotMode = asRobot;
+    if (asRobot) { batch.refreshRange(); displayVocabulary(); }
+    document.querySelector("#robot-settings").hidden = !asRobot;
+    robotButton.hidden = !asRobot;
+    clear.hidden = submit.hidden = asRobot;
+    document.querySelector("#playtest-title").textContent = asRobot ? "跑关工具" : "关卡试玩";
+    document.querySelector("#playtest-instructions").textContent = asRobot
+      ? "选择机器人后开始模拟。连线会按实际选字顺序显示。"
+      : "沿上下左右拖动字母，松手提交。也可依次点击字母后提交。";
     try { loadCurrentLevel(); } catch (error) { onError(error.message); return; }
     setOverlay(true);
     dialog.show(); positionPanel(); drawTrail();
-    tiles.find(tile => !tile.disabled)?.focus({ preventScroll: true });
-  });
+    (asRobot ? robotButton : tiles.find(tile => !tile.disabled))?.focus({ preventScroll: true });
+  }
+  openButton.addEventListener("click", () => openPlaytest(false));
+  toolButton.addEventListener("click", () => openPlaytest(true));
 
   return { refresh() {
     const level = getLevel(), busy = isBusy();
-    openButton.disabled = !level?.targetWords?.length || busy;
+    toolButton.disabled = openButton.disabled = !level?.targetWords?.length || busy;
     openButton.title = !level?.targetWords?.length ? "先生成或选择一个关卡" : busy ? "请等待当前操作完成" : "试玩当前关卡";
     if (!dialog.open || busy) return;
     if (!level?.targetWords?.length) { closePlaytest(); return; }

@@ -181,7 +181,21 @@ import { setupPlaytest } from "./playtest-dialog.js";
   let displayedSavedLevelId;
   let displayedLevelListBusy;
   let levelStorePromise;
+  function loadPlaytestDictionary() {
+    presetDictionaryPromise ??= Promise.all(["required-words.json", "extra-words.json", "guide-words.json"].map(async (file, index) => {
+      const response = await fetch(new URL(`./data/${file}`, import.meta.url));
+      if (!response.ok) throw new Error("词库读取失败，请重试。");
+      return (await response.json()).map(record => ({ ...record, onlyExtra: index === 1 }));
+    })).then(groups => groups.flat()).catch(error => { presetDictionaryPromise = null; throw error; });
+    return presetDictionaryPromise;
+  }
   const playtest = setupPlaytest({
+    loadDictionary: loadPlaytestDictionary,
+    getBatchList: () => {
+      const view = currentListView();
+      return view.records.length ? { label: view.label ?? "当前列表", levels: view.records.map(pathCheckLevel) } :
+        { label: "当前关卡", levels: [level] };
+    },
     getLevel: () => level,
     getLevelKey: () => [presetView?.id ?? fileView?.id ?? activeBrowserListId, activeSavedLevelId],
     getLabel: () => {
@@ -1843,12 +1857,7 @@ import { setupPlaytest } from "./playtest-dialog.js";
       canSwitchSource();
       let dictionary = [];
       if (preset.format === "word-tiles" || preset.format === "game") {
-        presetDictionaryPromise ??= Promise.all(["required-words.json", "extra-words.json", "guide-words.json"].map(async (file, index) => {
-          const response = await fetch(new URL(`./data/${file}`, import.meta.url));
-          if (!response.ok) throw new Error("词库读取失败，请重试。");
-          return (await response.json()).map(record => ({ ...record, onlyExtra: index === 1 }));
-        })).then(groups => groups.flat()).catch(error => { presetDictionaryPromise = null; throw error; });
-        dictionary = await presetDictionaryPromise;
+        dictionary = await loadPlaytestDictionary();
       }
       if (!isCurrent()) return;
       const records = createPresetRecords(data, preset.format, dictionary);
