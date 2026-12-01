@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import { createGenerator } from "../dist/level-generator.js";
 import { normalizePresetLevels, findPresetWordPath, createPresetRecords, createPresetGameExport } from "../dist/preset-level-lists.js";
 import { createGameExport } from "../dist/level-export.js";
 import { gameLevelData } from "../dist/level-import.js";
@@ -107,21 +108,42 @@ test("the preset index preserves the 1660-level presets and exposes the 2000-lev
   }
 });
 
-test("the 2000-level extension preserves earlier boards and targets and uses the current dictionary", () => {
+test("the 2000-level extension preserves its prefix apart from the retuned opening boards", () => {
   const original = read("presets/our-levels-new-plan-first-1660-2026-11-27.json");
   const extended = read("presets/our-levels-new-plan-first-2000-2026-11-30.json");
   assert.equal(extended.level.length, 2000);
-  const known = new Set(["required", "guide", "extra"].flatMap(group => read(`${group}-words.json`).map(entry => entry.word)));
+  const retuned = new Set([6, 8, 10, 11, 12, 13, 26, 27, 32, 33]);
+  const main = ["required", "guide"].flatMap(group => read(`${group}-words.json`));
+  const extra = read("extra-words.json");
+  const generator = createGenerator(main, extra);
+  const known = new Set([...main, ...extra].map(entry => entry.word));
   for (const [index, game] of extended.level.entries()) {
+    const extras = game.d.split(/\s+/).filter(Boolean);
     if (index < original.level.length) {
       const { d: previousExtras, ...previous } = original.level[index];
-      const { d: currentExtras, ...current } = game;
-      assert.deepEqual(current, previous);
-      assert.deepEqual(currentExtras.split(/\s+/).filter(Boolean), previousExtras.split(/\s+/).filter(word => word && known.has(word)));
+      const { d: _, ...current } = game;
+      const dictionaryExtras = previousExtras.split(/\s+/).filter(word => word && known.has(word));
+      if (retuned.has(index + 1)) {
+        assert.notEqual(game.a, previous.a);
+        assert.equal(game.a.replace(/[A-Z]/g, "."), previous.a.replace(/[A-Z]/g, "."));
+        const targets = game.c.split(" ");
+        assert.equal(targets.length, previous.c.split(" ").length);
+        const rows = game.a.split(",");
+        const letters = [...rows.join("")].map(letter => letter === "-" ? "" : letter);
+        const found = generator.findWords({ rows: rows.length, columns: rows[0].length, letters,
+          disabledCells: letters.flatMap((letter, cell) => letter ? [] : [cell]), minimumWordLength: 3 });
+        const lengths = new Set(targets.map(word => word.length));
+        const expected = found.map(entry => entry.word).filter(word => lengths.has(word.length) && !targets.includes(word));
+        assert.deepEqual(extras, expected.sort());
+        assert.ok(extras.length < dictionaryExtras.length);
+      } else {
+        assert.deepEqual(current, previous);
+        assert.deepEqual(extras, dictionaryExtras);
+      }
     }
     const targets = game.c.split(/\s+/), lengths = new Set(targets.map(word => word.length));
-    for (const word of [...targets, ...game.d.split(/\s+/).filter(Boolean)]) assert.ok(known.has(word), `Level ${index + 1}: ${word}`);
-    for (const word of game.d.split(/\s+/).filter(Boolean)) assert.ok(lengths.has(word.length));
+    for (const word of [...targets, ...extras]) assert.ok(known.has(word), `Level ${index + 1}: ${word}`);
+    for (const word of extras) assert.ok(lengths.has(word.length));
   }
 });
 
