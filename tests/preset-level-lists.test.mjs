@@ -32,6 +32,29 @@ test("the complete reference list preserves source data and every word has an or
   assert.equal(JSON.stringify(source), before);
 });
 
+test("wt 1.10.0 preserves all 2500 English main levels in list 6 order", () => {
+  const { referenceLists } = read("preset-level-lists.json");
+  const manifest = referenceLists.find(item => item.id === "word-tiles-1100-english-list6");
+  assert.equal(manifest.label, "wt 1.10.0");
+  const bytes = readFileSync(new URL(`../dist/data/${manifest.file}`, import.meta.url));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), manifest.source.sha256);
+  const source = JSON.parse(bytes);
+  const records = createPresetRecords(source, manifest.format);
+  assert.equal(records.length, manifest.levelCount);
+  assert.equal(records.length, 2500);
+  assert.equal(new Set(records.map(record => record.sourceId)).size, 2500);
+  assert.deepEqual([records[0].sourceId, records[1].sourceId, records.at(-1).sourceId], [959116, 959117, 961125]);
+  for (const [index, original] of source.entries()) {
+    assert.equal(original.level_number, index + 1);
+    assert.equal(original.level_list_id, 6);
+    assert.equal(records[index].sourceId, original.id);
+    const { level } = records[index];
+    assert.equal(level.cells.map(cell => cell.letter).join(""), original.letters.split(",").reverse().join(""));
+    assert.deepEqual(level.targetWords.map(entry => entry.word), original.target_words.map(entry => entry.word));
+    assert.deepEqual(level.extraWords.map(entry => entry.word), original.extra_words.map(entry => entry.word));
+  }
+});
+
 test("local version one retains twenty complete levels and exports the same content in the new format", () => {
   const version = read("local-versions.json").versions[0];
   assert.equal(version.id, "2026-10-28-v1");
@@ -79,9 +102,9 @@ test("reference levels can open in the main editor without changing the original
   assert.equal(local.length, 20);
 });
 
-test("the preset index preserves the 1660-level presets and exposes the 2000-level extension and independent reference", () => {
+test("the preset index preserves the 1660-level presets and exposes the 2000-level extension and independent references", () => {
   const { referenceLists, presets } = read("preset-level-lists.json");
-  assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0"]);
+  assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0", "word-tiles-1100-english-list6"]);
   assert.deepEqual(presets.map(item => [item.id, item.levelCount]), [
     ["our-levels-new-plan-first-1660-2026-11-27", 1660],
     ["our-levels-new-plan-first-1660-2026-11-27-filtered-extras", 1660],

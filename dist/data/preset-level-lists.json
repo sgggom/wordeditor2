@@ -11,6 +11,17 @@
         "path": "/Users/sggg/Desktop/leveleditor/关卡数据/07_Word_Tiles/原始配置/wt_level_list_0_解码.json",
         "sha256": "8d9939fc85f212011ee9a1cecfb3f1388aa1e0b8d65242bcc64ecd622ef369d3"
       }
+    },
+    {
+      "id": "word-tiles-1100-english-list6",
+      "label": "wt 1.10.0",
+      "levelCount": 2500,
+      "format": "word-tiles",
+      "file": "./presets/word-tiles-1100-english-list6.json",
+      "source": {
+        "path": "levels_1100_english_ordered.json",
+        "sha256": "8546debc9c15f046cd5728f396294e2462d4a9acd3f94d798d01a4db69686872"
+      }
     }
   ],
   "presets": [
