@@ -80,15 +80,15 @@
     },
     {
       "id": "our-levels-low-frequency-2-43-2500",
-      "label": "低频词2.43版",
+      "label": "英文主线-2.43体验优化版",
       "levelCount": 2500,
       "format": "game",
       "file": "./presets/our-levels-low-frequency-2-43-2500.json",
       "gameFile": "./presets/our-levels-low-frequency-2-43-2500.json",
-      "sha256": "f2d395e729457f082834e04e2846793e4dc64d287a9264c00b25622544a1c372",
+      "sha256": "ea3c6e3544690dedacfc16fbcd75683c43810677443aafd11c6bf7ba7aeca1ce",
       "source": {
-        "file": "关卡数据-低频词2.43版/levels-1-2500.json",
-        "sha256": "f2d395e729457f082834e04e2846793e4dc64d287a9264c00b25622544a1c372"
+        "file": "英文主线-2.43体验优化版/levels-1-2500.json",
+        "sha256": "ea3c6e3544690dedacfc16fbcd75683c43810677443aafd11c6bf7ba7aeca1ce"
       }
     }
   ]

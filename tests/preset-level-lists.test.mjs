@@ -102,7 +102,7 @@ test("reference levels can open in the main editor without changing the original
   assert.equal(local.length, 20);
 });
 
-test("the preset index keeps earlier versions and adds the 2500-level low-frequency word preset", () => {
+test("the preset index keeps earlier versions and lists the optimized 2500-level English preset", () => {
   const { referenceLists, presets } = read("preset-level-lists.json");
   assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0", "word-tiles-1100-english-list6"]);
   assert.deepEqual(presets.map(item => [item.id, item.levelCount]), [
@@ -111,7 +111,7 @@ test("the preset index keeps earlier versions and adds the 2500-level low-freque
     ["our-levels-new-plan-first-2000-2026-11-30", 2000],
     ["our-levels-low-frequency-2-43-2500", 2500],
   ]);
-  assert.equal(presets.at(-1).label, "低频词2.43版");
+  assert.equal(presets.at(-1).label, "英文主线-2.43体验优化版");
 
   for (const preset of presets) {
     const bytes = readFileSync(new URL(`../dist/data/${preset.file}`, import.meta.url));
