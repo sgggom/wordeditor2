@@ -77,6 +77,19 @@
         "全包21840个目标词，本次340关共3747个；新增关通过50关逐词冷却、全路径通关安全、配置和阶段配额、棋盘及字母组合去重、导出回读检查。",
         "保留的旧关卡有一项原有冷却问题：第2、50关均含JAM；新增关卡没有冷却例外。"
       ]
+    },
+    {
+      "id": "our-levels-low-frequency-2-43-2500",
+      "label": "低频词2.43版",
+      "levelCount": 2500,
+      "format": "game",
+      "file": "./presets/our-levels-low-frequency-2-43-2500.json",
+      "gameFile": "./presets/our-levels-low-frequency-2-43-2500.json",
+      "sha256": "f2d395e729457f082834e04e2846793e4dc64d287a9264c00b25622544a1c372",
+      "source": {
+        "file": "关卡数据-低频词2.43版/levels-1-2500.json",
+        "sha256": "f2d395e729457f082834e04e2846793e4dc64d287a9264c00b25622544a1c372"
+      }
     }
   ]
 }
