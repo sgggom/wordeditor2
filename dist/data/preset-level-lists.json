@@ -103,6 +103,19 @@
         "file": "英文主线-第15关修订版/levels-1-2500.json",
         "sha256": "4dc7a0c02a3ec4e60d2d3d91d7ec09e75869c6face8e990b3f73448f24ac07c0"
       }
+    },
+    {
+      "id": "our-levels-english-main-2500-difficulty-revision",
+      "label": "难度修正版",
+      "levelCount": 2500,
+      "format": "game",
+      "file": "./presets/our-levels-english-main-2500-difficulty-revision.json",
+      "gameFile": "./presets/our-levels-english-main-2500-difficulty-revision.json",
+      "sha256": "d45f2b7b7d3817f4fbac19746ffc798eebc086813a5c5e4ac0757483b08a7b0b",
+      "source": {
+        "file": "英文主线-前40关线上问题修订版/levels-1-2500.json",
+        "sha256": "d45f2b7b7d3817f4fbac19746ffc798eebc086813a5c5e4ac0757483b08a7b0b"
+      }
     }
   ]
 }
