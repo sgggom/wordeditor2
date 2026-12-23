@@ -90,6 +90,19 @@
         "file": "英文主线-2.43体验优化版/levels-1-2500.json",
         "sha256": "ea3c6e3544690dedacfc16fbcd75683c43810677443aafd11c6bf7ba7aeca1ce"
       }
+    },
+    {
+      "id": "our-levels-english-main-2500-rev15",
+      "label": "英文主线-第15关修订版",
+      "levelCount": 2500,
+      "format": "game",
+      "file": "./presets/our-levels-english-main-2500-rev15.json",
+      "gameFile": "./presets/our-levels-english-main-2500-rev15.json",
+      "sha256": "4dc7a0c02a3ec4e60d2d3d91d7ec09e75869c6face8e990b3f73448f24ac07c0",
+      "source": {
+        "file": "英文主线-第15关修订版/levels-1-2500.json",
+        "sha256": "4dc7a0c02a3ec4e60d2d3d91d7ec09e75869c6face8e990b3f73448f24ac07c0"
+      }
     }
   ]
 }
