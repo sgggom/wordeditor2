@@ -116,6 +116,19 @@
         "file": "英文主线-前40关线上问题修订版/levels-1-2500.json",
         "sha256": "d45f2b7b7d3817f4fbac19746ffc798eebc086813a5c5e4ac0757483b08a7b0b"
       }
+    },
+    {
+      "id": "our-levels-english-main-2500-v2-high-score",
+      "label": "英文主线-V2高分关替换版",
+      "levelCount": 2500,
+      "format": "game",
+      "file": "./presets/our-levels-english-main-2500-v2-high-score.json",
+      "gameFile": "./presets/our-levels-english-main-2500-v2-high-score.json",
+      "sha256": "f22fa713d1d17bb3443dea26ebec2da57ae4999378b06616d374eaf737d669d3",
+      "source": {
+        "file": "英文主线-V2高分关替换版/levels-1-2500.json",
+        "sha256": "f22fa713d1d17bb3443dea26ebec2da57ae4999378b06616d374eaf737d669d3"
+      }
     }
   ]
 }
