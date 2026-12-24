@@ -129,6 +129,19 @@
         "file": "英文主线-V2高分关替换版/levels-1-2500.json",
         "sha256": "f22fa713d1d17bb3443dea26ebec2da57ae4999378b06616d374eaf737d669d3"
       }
+    },
+    {
+      "id": "our-levels-english-main-2500-left-rate-trial",
+      "label": "英文主线-含左率调整试验版",
+      "levelCount": 2500,
+      "format": "game",
+      "file": "./presets/our-levels-english-main-2500-left-rate-trial.json",
+      "gameFile": "./presets/our-levels-english-main-2500-left-rate-trial.json",
+      "sha256": "3356f5718fc5314417f4e76e821cb6b67c0dc698050c4c28a6fb338495d6834f",
+      "source": {
+        "file": "英文主线-含左率调整试验版/levels-1-2500.json",
+        "sha256": "3356f5718fc5314417f4e76e821cb6b67c0dc698050c4c28a6fb338495d6834f"
+      }
     }
   ]
 }
