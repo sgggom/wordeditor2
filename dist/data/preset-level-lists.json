@@ -155,6 +155,19 @@
         "file": "英文关卡导出-13关修订版/levels-1-2500.json",
         "sha256": "a2dd22cdeb09ac3198dec59d82f8391a6c4ac12deacec5fd73500c808970629e"
       }
+    },
+    {
+      "id": "our-levels-english-2500-daily-600-turns-21-100",
+      "label": "英文关卡导出-第21至100关多拐优化版",
+      "levelCount": 3100,
+      "format": "game",
+      "file": "./presets/our-levels-english-2500-daily-600-turns-21-100.json",
+      "gameFile": "./presets/our-levels-english-2500-daily-600-turns-21-100.json",
+      "sha256": "0792f20fd739437a379ef91a6ecc14e27dccae2103c2e67e1b21353025461a56",
+      "source": {
+        "file": "英文关卡导出-第21至100关多拐优化版/levels-2500-daily-600.json",
+        "sha256": "0792f20fd739437a379ef91a6ecc14e27dccae2103c2e67e1b21353025461a56"
+      }
     }
   ]
 }

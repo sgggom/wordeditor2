@@ -115,6 +115,7 @@ test("the preset index lists all published versions and preserves their level da
     ["our-levels-english-main-2500-v2-high-score", 2500],
     ["our-levels-english-main-2500-left-rate-trial", 2500],
     ["our-levels-english-main-2500-13-level-revision", 2500],
+    ["our-levels-english-2500-daily-600-turns-21-100", 3100],
   ]);
   assert.deepEqual(presets.filter(item => item.levelCount === 2500).map(item => item.label), [
     "英文主线-2.43体验优化版", "英文主线-第15关修订版", "难度修正版", "英文主线-V2高分关替换版",
@@ -133,6 +134,17 @@ test("the preset index lists all published versions and preserves their level da
       assert.equal(entry.level, `level_${index + 1}`);
       assert.equal(records[index].id, -index - 1);
       assert.equal(records[index].sourceId, index + 1);
+    }
+    if (preset.id === "our-levels-english-2500-daily-600-turns-21-100") {
+      assert.equal(preset.label, "英文关卡导出-第21至100关多拐优化版");
+      assert.equal(data.level.length, 2500);
+      assert.equal(data.daily.length, 600);
+      for (const [index, entry] of data.daily.entries()) {
+        const record = records[data.level.length + index];
+        assert.equal(entry.level, `daily_${index + 1}`);
+        assert.equal(record.group, "daily");
+        assert.equal(record.levelNumber, entry.level);
+      }
     }
     const preview = normalizePresetLevels(data, preset.format);
     assert.deepEqual(preview[0].letters, records[0].level.cells.map(cell => cell.letter));
