@@ -102,7 +102,7 @@ test("reference levels can open in the main editor without changing the original
   assert.equal(local.length, 20);
 });
 
-test("the preset index keeps earlier versions and lists the left-rate trial", () => {
+test("the preset index lists all published versions and preserves their level data", () => {
   const { referenceLists, presets } = read("preset-level-lists.json");
   assert.deepEqual(referenceLists.map(item => item.id), ["word-tiles-list0", "word-tiles-1100-english-list6"]);
   assert.deepEqual(presets.map(item => [item.id, item.levelCount]), [
@@ -114,10 +114,11 @@ test("the preset index keeps earlier versions and lists the left-rate trial", ()
     ["our-levels-english-main-2500-difficulty-revision", 2500],
     ["our-levels-english-main-2500-v2-high-score", 2500],
     ["our-levels-english-main-2500-left-rate-trial", 2500],
+    ["our-levels-english-main-2500-13-level-revision", 2500],
   ]);
   assert.deepEqual(presets.filter(item => item.levelCount === 2500).map(item => item.label), [
     "英文主线-2.43体验优化版", "英文主线-第15关修订版", "难度修正版", "英文主线-V2高分关替换版",
-    "英文主线-含左率调整试验版",
+    "英文主线-含左率调整试验版", "英文关卡导出-13关修订版",
   ]);
 
   for (const preset of presets) {

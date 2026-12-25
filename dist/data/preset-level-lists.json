@@ -142,6 +142,19 @@
         "file": "英文主线-含左率调整试验版/levels-1-2500.json",
         "sha256": "3356f5718fc5314417f4e76e821cb6b67c0dc698050c4c28a6fb338495d6834f"
       }
+    },
+    {
+      "id": "our-levels-english-main-2500-13-level-revision",
+      "label": "英文关卡导出-13关修订版",
+      "levelCount": 2500,
+      "format": "game",
+      "file": "./presets/our-levels-english-main-2500-13-level-revision.json",
+      "gameFile": "./presets/our-levels-english-main-2500-13-level-revision.json",
+      "sha256": "a2dd22cdeb09ac3198dec59d82f8391a6c4ac12deacec5fd73500c808970629e",
+      "source": {
+        "file": "英文关卡导出-13关修订版/levels-1-2500.json",
+        "sha256": "a2dd22cdeb09ac3198dec59d82f8391a6c4ac12deacec5fd73500c808970629e"
+      }
     }
   ]
 }
