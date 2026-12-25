@@ -181,6 +181,19 @@
         "file": "英文关卡导出-前34关多拐优化版/levels-2500-daily-600.json",
         "sha256": "2a6d44ce0c2a1c4cacf4fa12c185cb3e35614a0310bd40242450de630b0346e4"
       }
+    },
+    {
+      "id": "our-levels-english-2500-daily-600-familiar-words-final",
+      "label": "英文关卡导出-每日挑战熟词版 · 最终版",
+      "levelCount": 3100,
+      "format": "game",
+      "file": "./presets/our-levels-english-2500-daily-600-familiar-words-final.json",
+      "gameFile": "./presets/our-levels-english-2500-daily-600-familiar-words-final.json",
+      "sha256": "576afa6821d9e29f49d21214ce1ddb6e80813bf3b4b097626388c7507810e36e",
+      "source": {
+        "file": "英文关卡导出-每日挑战熟词版/levels-2500-daily-600.json",
+        "sha256": "576afa6821d9e29f49d21214ce1ddb6e80813bf3b4b097626388c7507810e36e"
+      }
     }
   ]
 }

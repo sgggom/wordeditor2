@@ -117,6 +117,7 @@ test("the preset index lists all published versions and preserves their level da
     ["our-levels-english-main-2500-13-level-revision", 2500],
     ["our-levels-english-2500-daily-600-turns-21-100", 3100],
     ["our-levels-english-2500-daily-600-turns-first-34", 3100],
+    ["our-levels-english-2500-daily-600-familiar-words-final", 3100],
   ]);
   assert.deepEqual(presets.filter(item => item.levelCount === 2500).map(item => item.label), [
     "英文主线-2.43体验优化版", "英文主线-第15关修订版", "难度修正版", "英文主线-V2高分关替换版",
@@ -124,6 +125,7 @@ test("the preset index lists all published versions and preserves their level da
   ]);
   assert.deepEqual(presets.filter(item => item.levelCount === 3100).map(item => item.label), [
     "英文关卡导出-第21至100关多拐优化版", "英文关卡导出-前34关多拐优化版",
+    "英文关卡导出-每日挑战熟词版 · 最终版",
   ]);
 
   for (const preset of presets) {
