@@ -168,6 +168,19 @@
         "file": "英文关卡导出-第21至100关多拐优化版/levels-2500-daily-600.json",
         "sha256": "0792f20fd739437a379ef91a6ecc14e27dccae2103c2e67e1b21353025461a56"
       }
+    },
+    {
+      "id": "our-levels-english-2500-daily-600-turns-first-34",
+      "label": "英文关卡导出-前34关多拐优化版",
+      "levelCount": 3100,
+      "format": "game",
+      "file": "./presets/our-levels-english-2500-daily-600-turns-first-34.json",
+      "gameFile": "./presets/our-levels-english-2500-daily-600-turns-first-34.json",
+      "sha256": "2a6d44ce0c2a1c4cacf4fa12c185cb3e35614a0310bd40242450de630b0346e4",
+      "source": {
+        "file": "英文关卡导出-前34关多拐优化版/levels-2500-daily-600.json",
+        "sha256": "2a6d44ce0c2a1c4cacf4fa12c185cb3e35614a0310bd40242450de630b0346e4"
+      }
     }
   ]
 }
